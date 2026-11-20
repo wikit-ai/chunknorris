@@ -42,12 +42,14 @@ for i, fp in enumerate(tqdm(filepaths)):
     except Exception as e:
         print("Error when parsing", filename, "\n", e)
 
+REFS_FILEPATH = "tests/test_scripts/parsing_speeds_refs.json"
+
 try:
-    with open("tests/test_scripts/parsing_speeds_refs.json", "r") as file:
+    with open(REFS_FILEPATH, "r", encoding="utf-8") as file:
         runs = json.load(file)
-except:
+except (FileNotFoundError, json.JSONDecodeError):
     runs = {}
 
-runs = {VERSION: parsing_speeds}
-with open("parsing_speeds_refs.json", "w", encoding="utf-8") as file:
+runs[VERSION] = parsing_speeds
+with open(REFS_FILEPATH, "w", encoding="utf-8") as file:
     json.dump(runs, file, indent=4, ensure_ascii=False)
