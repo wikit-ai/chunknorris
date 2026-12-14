@@ -11,7 +11,7 @@ from ...core.components import MarkdownDoc
 from .abstract_sheet_parser import AbstractSheetParser
 from .sheet_profile import SheetProfile
 
-_VALID_EXTENSIONS = (".xls", ".xlsx", ".xlsm", ".xlsb", ".odf", ".ods", ".odt")
+_VALID_EXTENSIONS = (".xls", ".xlsx", ".xlsm", ".xlsb", ".odf", ".ods")
 
 
 class ExcelParser(AbstractSheetParser[bytes]):

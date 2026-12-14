@@ -430,6 +430,7 @@ dependencies = [
     { name = "markdownify" },
     { name = "matplotlib" },
     { name = "nbformat" },
+    { name = "odfpy" },
     { name = "openpyxl" },
     { name = "pandas" },
     { name = "psutil" },
@@ -439,6 +440,7 @@ dependencies = [
     { name = "tabulate" },
     { name = "termcolor" },
     { name = "thefuzz" },
+    { name = "xlrd" },
 ]
 
 [package.optional-dependencies]
@@ -498,6 +500,7 @@ requires-dist = [
     { name = "nbformat", specifier = "==5.10.4" },
     { name = "numpy", marker = "extra == 'ml-onnx'" },
     { name = "numpy", marker = "extra == 'ml-openvino'" },
+    { name = "odfpy", specifier = ">=1.4.1" },
     { name = "onnxruntime", marker = "extra == 'ml-onnx'", specifier = ">=1.19" },
     { name = "openpyxl", specifier = "==3.1.5" },
     { name = "openvino", marker = "extra == 'ml-openvino'", specifier = ">=2026.0" },
@@ -518,6 +521,7 @@ requires-dist = [
     { name = "tiktoken", marker = "extra == 'dev'", specifier = "==0.9.0" },
     { name = "tqdm", marker = "extra == 'dev'" },
     { name = "twine", marker = "extra == 'dev'" },
+    { name = "xlrd", specifier = ">=2.0.2" },
 ]
 provides-extras = ["ml-onnx", "ml-openvino", "dev"]
 
@@ -2218,6 +2222,15 @@ wheels = [
 ]
 
 [[package]]
+name = "odfpy"
+version = "1.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "defusedxml" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/97/73/8ade73f6749177003f7ce3304f524774adda96e6aaab30ea79fd8fda7934/odfpy-1.4.1.tar.gz", hash = "sha256:db766a6e59c5103212f3cc92ec8dd50a0f3a02790233ed0b52148b70d3c438ec", size = 717045, upload-time = "2020-01-18T16:55:48.852Z" }
+
+[[package]]
 name = "onnxruntime"
 version = "1.31.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3530,4 +3543,13 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d5/a0/8fd707bcb776a7be556bad06a2ea5fb9bd519df78ef8e26f70ccf0f38bff/webencodings-0.6.1.tar.gz", hash = "sha256:565f9ad031c702dae404e27a099e3e09186a3ab1b9520f06d215502b651fd910", size = 15001, upload-time = "2026-08-15T14:22:57.549Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/77/c6/040cbc72480d789a5f40d63fb484d3106554c4dfa2d2b70ad5022057750f/webencodings-0.6.1-py3-none-any.whl", hash = "sha256:7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b", size = 8745, upload-time = "2026-08-15T14:22:56.31Z" },
+]
+
+[[package]]
+name = "xlrd"
+version = "2.0.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/07/5a/377161c2d3538d1990d7af382c79f3b2372e880b65de21b01b1a2b78691e/xlrd-2.0.2.tar.gz", hash = "sha256:08b5e25de58f21ce71dc7db3b3b8106c1fa776f3024c54e45b45b374e89234c9", size = 100167, upload-time = "2025-06-14T08:46:39.039Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1a/62/c8d562e7766786ba6587d09c5a8ba9f718ed3fa8af7f4553e8f91c36f302/xlrd-2.0.2-py2.py3-none-any.whl", hash = "sha256:ea762c3d29f4cca48d82df517b6d89fbce4db3107f9d78713e48cd321d5c9aa9", size = 96555, upload-time = "2025-06-14T08:46:37.766Z" },
 ]

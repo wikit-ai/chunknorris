@@ -65,6 +65,8 @@ dependencies = [
   "nbformat==5.10.4",
   "mammoth==1.11.0",
   "psutil>=5.9",
+  "odfpy>=1.4.1",
+  "xlrd>=2.0.2",
 ]
 
 [project.optional-dependencies]
