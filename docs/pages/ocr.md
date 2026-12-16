@@ -134,7 +134,7 @@ print(prediction.angle, prediction.confidence, prediction.is_confident)
 ``prediction.angle`` is the clockwise rotation of the content: rotate the image counterclockwise by this angle to make it upright.
 
 
-If an OCR engine is misconfigured or its API fails, an ``OCRException`` is raised. It subclasses ``PdfParserException``, so code already catching the latter keeps working.
+If an OCR engine is misconfigured or its API fails, an ``OCRException`` is raised. It subclasses ``PdfParserException``, so code already catching the latter keeps working. When the API answered with an HTTP error, its ``status_code`` attribute holds the code (``None`` otherwise), to tell, for instance, an invalid API key (401) from a rate limit (429) without parsing the message.
 
 ## Knowing whether OCR was used
 

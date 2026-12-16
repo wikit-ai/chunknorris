@@ -11,6 +11,7 @@ from typing import Any, Literal, get_args
 
 import pymupdf  # type: ignore : no stubs
 
+from ...core.logger import LOGGER
 from ...exceptions.exceptions import OCRException
 from .base import DocumentOCREngine
 from .types import OCRBlock, OCRDocument, OCRImage
@@ -240,9 +241,22 @@ class MistralOCR(DocumentOCREngine):
             else self._request_pages(document, page_start, page_end)
         )
         for batch_start, response in responses:
-            for page_response in response["pages"]:
-                page_number = batch_start + page_response["index"]
-                self._add_page(ocr_document, page_response, document[page_number])
+            try:
+                for page_response in response["pages"]:
+                    page_number = batch_start + page_response["index"]
+                    self._add_page(ocr_document, page_response, document[page_number])
+            # The response is valid JSON but not in the expected format
+            except (
+                KeyError,
+                TypeError,
+                IndexError,
+                ValueError,
+                AttributeError,
+                ZeroDivisionError,
+            ) as e:
+                raise OCRException(
+                    f"Mistral OCR returned a response in an unexpected format ({e!r}): {json.dumps(response)[:500]}"
+                ) from e
 
         return ocr_document
 
@@ -357,7 +371,8 @@ class MistralOCR(DocumentOCREngine):
                     or attempt == self.max_retries
                 ):
                     raise OCRException(
-                        f"Mistral OCR request failed with status {e.code}: {e.read().decode(errors="replace")}"
+                        f"Mistral OCR request failed with status {e.code}: {e.read().decode(errors="replace")}",
+                        status_code=e.code,
                     ) from e
                 retry_after = MistralOCR._parse_retry_after(e.headers)
             # OSError covers connection errors and timeouts, HTTPException
@@ -433,6 +448,8 @@ class MistralOCR(DocumentOCREngine):
                     ocr_document.images[image.id] = image
                     text = MistralOCR._image_to_markdown(image)
                 case "signature":
+                    if "signature" in self.skip_image_types:
+                        continue
                     signature_count = sum(
                         image_id.startswith("signature-")
                         for image_id in ocr_document.images
@@ -488,8 +505,14 @@ class MistralOCR(DocumentOCREngine):
                 annotation = json.loads(image_response["image_annotation"])
                 image_type = annotation.get("image_type")
                 caption = (annotation.get("caption") or "").strip() or None
-            except json.JSONDecodeError:
-                pass
+            except (json.JSONDecodeError, TypeError, AttributeError):
+                image_type, caption = None, None
+                LOGGER.warning(
+                    "Mistral OCR returned an invalid annotation for image %r on page %i: its type and caption are ignored. Annotation: %.500s",
+                    image_id,
+                    page_number,
+                    image_response["image_annotation"],
+                )
 
         return OCRImage(
             id=image_id,

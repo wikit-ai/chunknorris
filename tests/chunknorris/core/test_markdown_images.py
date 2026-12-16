@@ -1,3 +1,5 @@
+import tracemalloc
+
 from chunknorris.chunkers import MarkdownChunker
 from chunknorris.core.markdown_images import extract_images
 from chunknorris.parsers import DocxParser, HTMLParser, MarkdownParser
@@ -49,6 +51,23 @@ def test_extract_removes_stray_data_uris():
     md, images = extract_images(f'<img src="{PNG}"> and ![empty]()')
     assert md == '<img src=""> and '
     assert images == {}
+
+
+def test_extract_large_embedded_image_memory():
+    # The image regex used to keep a backtracking point per character of the data URI:
+    # ~190 MB for this 1 MB image
+    data_uri = "data:image/png;base64," + "A" * 1_000_000
+    md_string = f"text ![large]({data_uri}) text"
+    tracemalloc.start()
+    try:
+        md, images = extract_images(md_string)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+    assert md == "text ![large](img-0.png) text"
+    assert images["img-0.png"].base64 == data_uri
+    assert peak < 20 * 1024 * 1024
 
 
 def test_markdown_parser_round_trip(md_parser: MarkdownParser):

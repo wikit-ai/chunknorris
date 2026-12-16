@@ -164,6 +164,62 @@ def test_mistral_ocr_skip_image_types(
     assert "img-0.jpeg" not in md_doc.to_string()
 
 
+def test_mistral_ocr_skip_signatures(
+    monkeypatch: pytest.MonkeyPatch, mistral_response: dict[str, Any]
+):
+    _mock_post(monkeypatch, mistral_response)
+    parser = PdfParser(
+        ocr_engine=MistralOCR(api_key="test-key", skip_image_types=["signature"])
+    )
+    md_doc = parser.parse_string(_scanned_document(4))
+
+    assert "signature-0" not in md_doc.images
+    assert "signature-0" not in md_doc.to_string()
+    assert "img-0.jpeg" in md_doc.images
+
+
+def test_mistral_ocr_invalid_image_annotation(
+    monkeypatch: pytest.MonkeyPatch,
+    mistral_response: dict[str, Any],
+    caplog: pytest.LogCaptureFixture,
+):
+    for page in mistral_response["pages"]:
+        for image in page["images"]:
+            if image.get("image_annotation"):
+                image["image_annotation"] = '{"image_type": "screenshot", "cap'
+    _mock_post(monkeypatch, mistral_response)
+    parser = PdfParser(ocr_engine=MistralOCR(api_key="test-key"))
+    with caplog.at_level(logging.WARNING, logger="ChunkNorris"):
+        md_doc = parser.parse_string(_scanned_document(4))
+
+    assert "invalid annotation for image 'img-0.jpeg'" in caplog.text
+    assert md_doc.images["img-0.jpeg"].caption is None
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"detail": "Unauthorized"},
+        {"pages": [{"index": 0, "markdown": "text"}]},
+        {
+            "pages": [
+                {"index": 0, "images": [], "dimensions": {"width": 0, "height": 0}}
+            ]
+        },
+        {"pages": [{"index": 99, "images": []}]},
+        {"pages": None},
+    ],
+)
+def test_mistral_ocr_raises_on_unexpected_response_format(
+    monkeypatch: pytest.MonkeyPatch, response: dict[str, Any]
+):
+    _mock_post(monkeypatch, response)
+    document = pymupdf.open(stream=_scanned_document(1))
+
+    with pytest.raises(OCRException, match="unexpected format"):
+        MistralOCR(api_key="k").ocr_document(document, 0, 1)
+
+
 def test_mistral_ocr_native_text_is_not_ocred(mistral_parser: PdfParser):
     """With use_ocr="auto", the document OCR only runs if no text is found."""
     doc = pymupdf.open()
@@ -375,6 +431,18 @@ def test_mistral_ocr_raises_after_max_retries(monkeypatch: pytest.MonkeyPatch):
 
     with pytest.raises(OCRException, match="reset by peer"):
         MistralOCR(api_key="k", max_retries=2)._post({})  # type: ignore -> private method
+
+
+def test_mistral_ocr_exception_exposes_status_code(monkeypatch: pytest.MonkeyPatch):
+    def urlopen(request: Any, timeout: float) -> io.BytesIO:
+        raise urllib.error.HTTPError("url", 401, "Unauthorized", {}, io.BytesIO(b"bad key"))  # type: ignore -> hdrs typing
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+
+    with pytest.raises(OCRException, match="bad key") as exc_info:
+        MistralOCR(api_key="k")._post({})  # type: ignore -> private method
+    assert exc_info.value.status_code == 401
+    assert OCRException("network error").status_code is None
 
 
 def test_mistral_ocr_raises_on_invalid_response(monkeypatch: pytest.MonkeyPatch):

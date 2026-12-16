@@ -1,3 +1,4 @@
+import importlib.util
 from concurrent.futures import ThreadPoolExecutor
 
 import pymupdf  # type: ignore -> no stubs
@@ -9,19 +10,14 @@ from chunknorris.ml.orientation_classifiers import (
     load_orientation_classifier,
 )
 
-try:
-    import onnxruntime  # type: ignore # pylint: disable=unused-import
 
-    ONNX_AVAILABLE = True
-except ImportError:  # the ml-onnx extra is not installed
-    ONNX_AVAILABLE = False
+def _installed(*modules: str) -> bool:
+    return all(importlib.util.find_spec(module) is not None for module in modules)
 
-try:
-    import openvino  # type: ignore # pylint: disable=unused-import
 
-    OPENVINO_AVAILABLE = True
-except ImportError:  # the ml-openvino extra is not installed
-    OPENVINO_AVAILABLE = False
+# onnxruntime alone is not enough: PyMuPDF installs it without the rest of the extra
+ONNX_AVAILABLE = _installed("onnxruntime", "huggingface_hub")
+OPENVINO_AVAILABLE = _installed("openvino", "huggingface_hub")
 
 
 @pytest.mark.skipif(not ONNX_AVAILABLE, reason="requires the ml-onnx extra")

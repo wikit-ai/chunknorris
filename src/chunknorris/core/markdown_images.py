@@ -9,8 +9,9 @@ from .components import DocImage
 _SUBTYPE_EXTENSIONS = {"jpg": "jpeg", "svg+xml": "svg", "x-icon": "ico"}
 
 _RE_DATA_URI = re.compile(r"data:image/([\w.+-]+);base64,[A-Za-z0-9+/]+=*")
-# Link target, either <...> or a url holding no spaces and only balanced parentheses
-_TARGET = r"<[^>\n]*>|(?:[^\s()]|\([^\s()]*\))+"
+# Link target, either <...> or a url holding no spaces and only balanced parentheses.
+# Possessive quantifiers keep no backtracking points: base64 images are megabytes long
+_TARGET = r"<[^>\n]*>|(?:[^\s()]++|\([^\s()]*+\))++"
 _TITLE = r"""(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?"""
 # ![alt](target "title")
 _RE_INLINE_IMAGE = re.compile(rf"!\[([^\]\n]*)\]\(\s*({_TARGET})?{_TITLE}\s*\)")
