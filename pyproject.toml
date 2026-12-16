@@ -77,7 +77,7 @@ dev = [
   "pytest-cov==4.1.0",
   "black==26.10.1",
   "isort==8.0.1",
-  "pylint==4.0.7",
+  "pylint==4.0.9",
   "mypy",
   "build",
   "twine",
